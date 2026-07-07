@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Booking Laptop & Chromebook - LabKom</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            padding-bottom: 40px;
+        }
+
+        header {
+            background: #1565c0;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        header h1 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .btn-back {
+            display: inline-block;
+            text-decoration: none;
+            background: #657786;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .btn-back:hover {
+            background: #4b5863;
+        }
+
+        .section-title {
+            background: #34495e;
+            color: white;
+            padding: 10px 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .gadget-box {
+            background: #2ecc71;
+            color: white;
+            text-align: center;
+            padding: 20px 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+        }
+
+        .gadget-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .gadget-box.booked {
+            background: #e74c3c;
+            cursor: not-allowed;
+        }
+        
+        .gadget-box.booked:hover {
+            transform: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .gadget-icon {
+            font-size: 26px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .color-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        /* === MODAL POP-UP FORMULIR === */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: white;
+            width: 400px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .modal-box h2 {
+            color: #1565c0;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 2px solid #f0f4f8;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-submit {
+            flex: 1;
+            background: #1565c0;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .btn-submit:hover {
+            background: #0d47a1;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #4a5568;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .btn-cancel:hover {
+            background: #cbd5e0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>PEMINJAMAN LAPTOP & CHROMEBOOK</h1>
+        <p>Pondok Pesantren Modern Al Umanaa</p>
+    </header>
+
+    <div class="container">
+        
+        <a href="dashboard.html" class="btn-back">⬅ Kembali ke Dashboard</a>
+
+        <div class="section-title">💻 DAFTAR LAPTOP (1 - 10)</div>
+        <div class="grid-container" id="laptopGrid"></div>
+
+        <div class="section-title">🌐 DAFTAR CHROMEBOOK (1 - 9)</div>
+        <div class="grid-container" id="chromebookGrid"></div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="color-box" style="background: #2ecc71;"></div>
+                <span>Hijau = Tersedia</span>
+            </div>
+            <div class="legend-item">
+                <div class="color-box" style="background: #e74c3c;"></div>
+                <span>Merah = Sedang Dipinjam</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="modalBooking">
+        <div class="modal-box">
+            <h2 id="modalTitle">Form Pinjam Device</h2>
+            <input type="hidden" id="selectedDeviceId">
+            <input type="hidden" id="selectedDeviceJenis">
+            
+            <div class="form-group">
+                <label>Nama Lengkap</label>
+                <input type="text" id="inputNama" placeholder="Masukkan nama kamu">
+            </div>
+
+            <div class="form-group">
+                <label>Kelas</label>
+                <input type="text" id="inputKelas" placeholder="Contoh: 10 MIPA, 11 IPS">
+            </div>
+
+            <div class="form-group">
+                <label>Tanggal Pinjam</label>
+                <input type="date" id="inputTanggal">
+            </div>
+
+            <div class="form-group">
+                <label>Jam Penggunaan</label>
+                <select id="inputJam">
+                    <option value="07:00 - 08:30 (Sesi 1)">07:00 - 08:30 (Sesi 1)</option>
+                    <option value="08:30 - 10:00 (Sesi 2)">08:30 - 10:00 (Sesi 2)</option>
+                    <option value="10:30 - 12:00 (Sesi 3)">10:30 - 12:00 (Sesi 3)</option>
+                    <option value="13:00 - 14:30 (Sesi 4)">13:00 - 14:30 (Sesi 4)</option>
+                </select>
+            </div>
+
+            <div class="modal-buttons">
+                <button type="button" class="btn-cancel" onclick="tutupForm()">Batal</button>
+                <button type="button" class="btn-submit" onclick="simpanBooking()">PINJAM SEKARANG</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Membaca database internal browser
+        let listBooking = JSON.parse(localStorage.getItem('data_labkom')) || [];
+
+        function renderGadget() {
+            const laptopGrid = document.getElementById('laptopGrid');
+            const cbGrid = document.getElementById('chromebookGrid');
+            
+            laptopGrid.innerHTML = '';
+            cbGrid.innerHTML = '';
+
+            // 1. Render Laptop (1 - 10)
+            for (let i = 1; i <= 10; i++) {
+                let idDevice = "Laptop " + i;
+                let isBooked = listBooking.some(b => b.deviceId === idDevice && b.jenis === "Laptop");
+
+                let box = document.createElement('div');
+                box.className = isBooked ? 'gadget-box booked' : 'gadget-box';
+                box.innerHTML = `<span class="gadget-icon">💻</span>${idDevice}`;
+                
+                if (!isBooked) {
+                    box.onclick = function() { bukaForm(idDevice, 'Laptop'); };
+                } else {
+                    box.onclick = function() { alert(idDevice + " sedang digunakan!"); };
+                }
+                laptopGrid.appendChild(box);
+            }
+
+            // 2. Render Chromebook (1 - 9)
+            for (let j = 1; j <= 9; j++) {
+                let idDevice = "CB " + j;
+                let isBooked = listBooking.some(b => b.deviceId === idDevice && b.jenis === "Chromebook");
+
+                let box = document.createElement('div');
+                box.className = isBooked ? 'gadget-box booked' : 'gadget-box';
+                box.innerHTML = `<span class="gadget-icon">🖥️</span>${idDevice}`;
+                
+                if (!isBooked) {
+                    box.onclick = function() { bukaForm(idDevice, 'Chromebook'); };
+                } else {
+                    box.onclick = function() { alert(idDevice + " sedang digunakan!"); };
+                }
+                cbGrid.appendChild(box);
+            }
+        }
+
+        function bukaForm(idDevice, jenisDevice) {
+            document.getElementById('selectedDeviceId').value = idDevice;
+            document.getElementById('selectedDeviceJenis').value = jenisDevice;
+            document.getElementById('modalTitle').innerText = "Form Pinjam " + idDevice;
+            document.getElementById('modalBooking').classList.add('active');
+        }
+
+        function tutupForm() {
+            document.getElementById('modalBooking').classList.remove('active');
+            document.getElementById('inputNama').value = "";
+            document.getElementById('inputKelas').value = "";
+            document.getElementById('inputTanggal').value = "";
+        }
+
+        function simpanBooking() {
+            const deviceId = document.getElementById('selectedDeviceId').value;
+            const jenis = document.getElementById('selectedDeviceJenis').value;
+            const nama = document.getElementById('inputNama').value;
+            const kelas = document.getElementById('inputKelas').value;
+            const tanggal = document.getElementById('inputTanggal').value;
+            const jam = document.getElementById('inputJam').value;
+            
+            if(nama === "" || kelas === "" || tanggal === "") {
+                alert("Harap isi semua kolom formulir!");
+                return;
+            }
+
+            const bookingBaru = {
+                id: "BKG-" + Date.now(),
+                nama: nama,
+                kelas: kelas,
+                jenis: jenis,
+                deviceId: deviceId,
+                tanggal: tanggal,
+                jam: jam
+            };
+
+            listBooking.push(bookingBaru);
+            localStorage.setItem('data_labkom', JSON.stringify(listBooking));
+
+            alert("MANTAP! " + deviceId + " berhasil dipesan!");
+            tutupForm();
+            renderGadget(); // Re-render biar auto berubah MERAH
+        }
+
+        // Jalankan saat web dibuka pertama kali
+        renderGadget();
+    </script>
+
+</body>
+
+</html>

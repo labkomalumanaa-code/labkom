@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Data Booking - LabKom</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            padding-bottom: 40px;
+        }
+
+        header {
+            background: #1565c0;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        header h1 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .btn-back {
+            display: inline-block;
+            text-decoration: none;
+            background: #657786;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .btn-back:hover {
+            background: #4b5863;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .table-container h2 {
+            color: #1565c0;
+            font-size: 18px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f4f8;
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 15px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #4a5568;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f1f5f9;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .badge-pc { background: #1565c0; }
+        .badge-laptop { background: #9b59b6; }
+        .badge-cb { background: #e67e22; }
+
+        .btn-action {
+            background: #e53935;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .btn-action:hover {
+            background: #c62828;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #777;
+            font-style: italic;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>DATA REKAP JADWAL BOOKING</h1>
+        <p>Pondok Pesantren Modern Al Umanaa</p>
+    </header>
+
+    <div class="container">
+        
+        <a href="dashboard.html" class="btn-back">⬅ Kembali ke Dashboard</a>
+
+        <div class="table-container">
+            <h2>Daftar Aktif Penggunaan Perangkat (Sistem Live)</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama Lengkap</th>
+                        <th>Kelas</th>
+                        <th>Jenis Perangkat</th>
+                        <th>Nomor/ID</th>
+                        <th>Tanggal Pinjam</th>
+                        <th>Sesi Jam</th>
+                        <th>Aksi Admin</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelBooking">
+                    </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        // Ambil data yang dikirim dari file denah tadi
+        let listBooking = JSON.parse(localStorage.getItem('data_labkom')) || [];
+
+        function tampilkanData() {
+            const tbody = document.getElementById('tabelBooking');
+            tbody.innerHTML = ''; // Kosongkan tabel default
+
+            if (listBooking.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="no-data">Belum ada perangkat yang dibooking hari ini.</td></tr>`;
+                return;
+            }
+
+            // Looping data dan cetak ke dalam tabel satu-satu
+            listBooking.forEach((data, index) => {
+                let row = document.createElement('tr');
+                
+                // Atur warna badge sesuai perangkat
+                let badgeClass = 'badge-pc';
+                if(data.jenis === 'Laptop') badgeClass = 'badge-laptop';
+                if(data.jenis === 'Chromebook') badgeClass = 'badge-cb';
+
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><b>${data.nama}</b></td>
+                    <td>${data.kelas}</td>
+                    <td><span class="badge ${badgeClass}">${data.jenis}</span></td>
+                    <td><span style="color:#1565c0; font-weight:bold;">${data.deviceId}</span></td>
+                    <td>${data.tanggal}</td>
+                    <td>${data.jam}</td>
+                    <td><button class="btn-action" onclick="adminSelesai('${data.id}', '${data.deviceId}')">Selesai</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Fungsi Sakti Admin untuk beresin peminjaman (Bikin PC ijo lagi)
+        function adminSelesai(idBooking, deviceId) {
+            let konfirmasi = confirm("Apakah " + deviceId + " sudah selesai digunakan? Klik OK untuk menghapus jadwal dan mengubah status menjadi TERSEDIA (HIJAU) kembali.");
+            
+            if (konfirmasi) {
+                // Filter / buang data yang diklik dari array memori
+                listBooking = listBooking.filter(b => b.id !== idBooking);
+                // Update memori internal browser terbaru
+                localStorage.setItem('data_labkom', JSON.stringify(listBooking));
+                
+                // Segarkan tabel rekap
+                tampilkanData();
+                alert("Data " + deviceId + " berhasil dibersihkan!");
+            }
+        }
+
+        // Jalankan saat halaman dibuka
+        tampilkanData();
+    </script>
+
+</body>
+
+</html>
